@@ -1,45 +1,27 @@
 'use strict';
 
-/** Temporary placeholder rows — replaced by /api/expenses on Day 2. */
-const PLACEHOLDER_TRANSACTIONS = [
-  {
-    id: 1,
-    expense_date: '2026-10-20',
-    description: 'Groceries (placeholder)',
-    category: 'Food',
-    amount: 42.5,
-    currency: 'GBP',
-  },
-  {
-    id: 2,
-    expense_date: '2026-10-18',
-    description: 'Bus pass (placeholder)',
-    category: 'Transport',
-    amount: 65,
-    currency: 'GBP',
-  },
-  {
-    id: 3,
-    expense_date: '2026-10-12',
-    description: 'Electricity (placeholder)',
-    category: 'Utilities',
-    amount: 88.2,
-    currency: 'GBP',
-  },
-];
+let expenses = [];
+let editingId = null;
+let submitting = false;
 
 function money(amount, currency) {
   try {
     return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount);
   } catch {
-    return `${amount.toFixed(2)} ${currency}`;
+    return `${Number(amount).toFixed(2)} ${currency}`;
   }
 }
 
-function escapeText(value) {
-  const el = document.createElement('span');
-  el.textContent = value == null ? '' : String(value);
-  return el.textContent;
+function setFormStatus(type, message) {
+  const el = document.getElementById('form-status');
+  el.className = `msg msg-${type}`;
+  el.textContent = message;
+}
+
+function formatTotals(byCurrency) {
+  const entries = Object.entries(byCurrency || {});
+  if (!entries.length) return money(0, 'GBP');
+  return entries.map(([cur, total]) => money(total, cur)).join(' · ');
 }
 
 function renderTransactions(rows) {
@@ -56,48 +38,37 @@ function renderTransactions(rows) {
 
   for (const row of rows) {
     const tr = document.createElement('tr');
-
-    const cells = [
-      row.expense_date,
-      row.description,
-      row.category,
-      money(row.amount, row.currency),
-    ];
-
-    for (const text of cells) {
+    for (const text of [row.expense_date, row.description, row.category, money(row.amount, row.currency)]) {
       const td = document.createElement('td');
-      td.textContent = escapeText(text);
+      td.textContent = text;
       tr.appendChild(td);
     }
 
     const actions = document.createElement('td');
     actions.className = 'row-actions';
+
     const editBtn = document.createElement('button');
     editBtn.type = 'button';
     editBtn.className = 'btn btn-secondary';
     editBtn.textContent = 'Edit';
-    editBtn.disabled = true;
-    editBtn.title = 'Enabled after Day 2 API';
+    editBtn.addEventListener('click', () => startEdit(row));
+
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'btn btn-danger';
     delBtn.textContent = 'Delete';
-    delBtn.disabled = true;
-    delBtn.title = 'Enabled after Day 2 API';
+    delBtn.addEventListener('click', () => deleteExpense(row.id));
+
     actions.append(editBtn, delBtn);
     tr.appendChild(actions);
     body.appendChild(tr);
   }
 }
 
-function renderCategorySummary(rows) {
+function renderCategorySummary(byCategory) {
   const list = document.getElementById('category-summary');
   list.replaceChildren();
-  const totals = {};
-  for (const row of rows) {
-    totals[row.category] = (totals[row.category] || 0) + row.amount;
-  }
-  const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+  const entries = Object.entries(byCategory || {}).sort((a, b) => b[1] - a[1]);
   if (!entries.length) {
     const li = document.createElement('li');
     li.textContent = 'No category data yet.';
@@ -109,61 +80,154 @@ function renderCategorySummary(rows) {
     const name = document.createElement('span');
     name.textContent = category;
     const value = document.createElement('strong');
-    value.textContent = money(total, 'GBP');
+    value.textContent = Number(total).toFixed(2);
+    value.title = 'Sum of stored amounts (mixed currencies not converted yet)';
     li.append(name, value);
     list.appendChild(li);
   }
 }
 
-function updateSummary(rows) {
-  const total = rows.reduce((sum, r) => sum + r.amount, 0);
-  const month = String(new Date().getMonth() + 1).padStart(2, '0');
-  const year = String(new Date().getFullYear());
-  const monthTotal = rows
-    .filter((r) => r.expense_date.startsWith(`${year}-${month}`))
-    .reduce((sum, r) => sum + r.amount, 0);
-
-  document.getElementById('sum-total').textContent = money(total, 'GBP');
-  document.getElementById('sum-month').textContent = money(monthTotal, 'GBP');
-  document.getElementById('sum-count').textContent = String(rows.length);
+function updateSummary(summary, visibleCount) {
+  document.getElementById('sum-total').textContent = formatTotals(summary.totalsByCurrency);
+  document.getElementById('sum-month').textContent = formatTotals(summary.monthTotalsByCurrency);
+  document.getElementById('sum-count').textContent = String(visibleCount);
 }
 
 function applyFilter() {
   const category = document.getElementById('filter-category').value;
-  const rows = category
-    ? PLACEHOLDER_TRANSACTIONS.filter((r) => r.category === category)
-    : PLACEHOLDER_TRANSACTIONS;
+  const rows = category ? expenses.filter((r) => r.category === category) : expenses;
   renderTransactions(rows);
-  renderCategorySummary(rows);
-  updateSummary(rows);
+  updateSummary(window.__lastSummary || { totalsByCurrency: {}, monthTotalsByCurrency: {} }, rows.length);
 }
 
-(function initDashboard() {
+function startEdit(row) {
+  editingId = row.id;
+  const form = document.getElementById('expense-form');
+  form.amount.value = row.amount;
+  form.currency.value = row.currency;
+  form.category.value = row.category;
+  form.description.value = row.description || '';
+  form.expense_date.value = row.expense_date;
+  document.getElementById('form-heading').textContent = 'Edit expense';
+  form.querySelector('button[type="submit"]').textContent = 'Update expense';
+  setFormStatus('info', `Editing expense #${row.id}.`);
+  form.amount.focus();
+}
+
+function resetForm() {
+  editingId = null;
+  const form = document.getElementById('expense-form');
+  form.reset();
+  form.expense_date.value = new Date().toISOString().slice(0, 10);
+  document.getElementById('form-heading').textContent = 'Add expense';
+  form.querySelector('button[type="submit"]').textContent = 'Save expense';
+}
+
+async function loadExpenses() {
+  setFormStatus('info', 'Loading…');
+  const category = document.getElementById('filter-category').value;
+  const query = category ? `?category=${encodeURIComponent(category)}` : '';
+  const data = await window.api.get(`/api/expenses${query}`);
+  expenses = data.expenses || [];
+  window.__lastSummary = data.summary || {};
+  renderCategorySummary(data.summary && data.summary.byCategory);
+  applyFilter();
+  setFormStatus('success', 'Up to date.');
+}
+
+async function deleteExpense(id) {
+  if (!window.confirm('Delete this expense?')) return;
+  try {
+    await window.api.delete(`/api/expenses/${id}`);
+    if (editingId === id) resetForm();
+    await loadExpenses();
+    setFormStatus('success', 'Expense deleted.');
+  } catch (err) {
+    setFormStatus('error', err.message || 'Delete failed');
+  }
+}
+
+async function requireSession() {
+  const data = await window.api.get('/api/auth/me');
+  document.getElementById('user-label').textContent = data.user.email;
+  document.getElementById('btn-logout').disabled = false;
+}
+
+(async function initDashboard() {
   const dateInput = document.querySelector('#expense-form [name="expense_date"]');
   if (dateInput && !dateInput.value) {
     dateInput.value = new Date().toISOString().slice(0, 10);
   }
 
-  document.getElementById('filter-category').addEventListener('change', applyFilter);
+  const badge = document.querySelector('.placeholder-badge');
+  if (badge) badge.remove();
 
-  document.getElementById('expense-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const status = document.getElementById('form-status');
-    status.className = 'msg msg-info';
-    status.textContent = 'Expense API not connected yet (Day 2). Form values validated locally only.';
+  const lead = document.querySelector('.page-lead');
+  if (lead) {
+    lead.textContent = 'Track spending and manage your transactions. Currency conversion arrives on Day 3.';
+  }
+
+  document.getElementById('filter-category').addEventListener('change', async () => {
+    try {
+      await loadExpenses();
+    } catch (err) {
+      setFormStatus('error', err.message);
+    }
   });
 
-  applyFilter();
+  document.getElementById('btn-logout').addEventListener('click', async () => {
+    try {
+      await window.api.post('/api/auth/logout', {});
+      window.api.clearCsrf();
+      window.location.href = '/index.html';
+    } catch (err) {
+      setFormStatus('error', err.message || 'Logout failed');
+    }
+  });
 
-  // Prove backend reachability on Day 1
-  if (window.api) {
-    window.api
-      .get('/api/health')
-      .then((data) => {
-        console.info('PocketFlow health:', data);
-      })
-      .catch((err) => {
-        console.warn('Health check failed — is the server running?', err.message);
-      });
+  document.getElementById('expense-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (submitting) return;
+    submitting = true;
+    const form = e.target;
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+
+    const payload = {
+      amount: Number(form.amount.value),
+      currency: form.currency.value,
+      category: form.category.value,
+      description: form.description.value,
+      expense_date: form.expense_date.value,
+    };
+
+    try {
+      if (editingId) {
+        await window.api.put(`/api/expenses/${editingId}`, payload);
+        setFormStatus('success', 'Expense updated.');
+      } else {
+        await window.api.post('/api/expenses', payload);
+        setFormStatus('success', 'Expense saved.');
+      }
+      resetForm();
+      await loadExpenses();
+    } catch (err) {
+      setFormStatus('error', err.message || 'Save failed');
+    } finally {
+      submitting = false;
+      btn.disabled = false;
+    }
+  });
+
+  try {
+    await window.api.ensureCsrf();
+    await requireSession();
+    await loadExpenses();
+  } catch (err) {
+    if (err.status === 401) {
+      window.location.href = '/index.html';
+      return;
+    }
+    setFormStatus('error', err.message || 'Failed to load dashboard');
   }
 })();

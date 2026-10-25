@@ -9,7 +9,7 @@ Personal finance management and currency conversion (university SoE assignment).
 - Database: SQLite (Day 2)
 - FX: Frankfurter API via backend (Day 3)
 
-## Day 1 — run locally
+## Run locally
 
 ```bash
 cd Server
@@ -17,7 +17,7 @@ npm install
 npm start
 ```
 
-Open http://localhost:3000
+Open http://localhost:3000 — register, then manage expenses on the dashboard.
 
 ## Docs
 

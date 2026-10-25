@@ -28,9 +28,7 @@
           </button>
         </div>
 
-        <p id="auth-status" class="msg msg-warn" role="status">
-          Temporary UI — auth API arrives on Day 2. Use Continue to preview the dashboard.
-        </p>
+        <p id="auth-status" class="msg msg-info" role="status">Connecting…</p>
 
         <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
           <h1 id="auth-heading" class="hidden">Sign in</h1>
@@ -65,11 +63,9 @@
           </form>
         </div>
 
-        <p style="margin-top: 1.25rem">
-          <a class="btn btn-secondary btn-block" href="/dashboard.html">Continue to dashboard preview</a>
-        </p>
       </section>
     </main>
+    <script src="/js/api.js" defer></script>
     <script src="/js/auth.js" defer></script>
   </body>
 </html>
