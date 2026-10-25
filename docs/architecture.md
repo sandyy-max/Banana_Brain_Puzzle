@@ -13,7 +13,7 @@ Browser (Client) → Express (Server) → SQLite
 | Client | HTML/CSS/JS UI, forms, fetch to same-origin API |
 | Server | Auth, sessions, CSRF, validation, business rules, FX proxy |
 | SQLite | Users + expenses (owner-scoped) |
-| Frankfurter | Live EUR-based exchange rates (no API key) |
+| Frankfurter | Live ECB reference rates via backend (no API key) |
 
 ## Why same-origin
 

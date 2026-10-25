@@ -15,3 +15,8 @@ All mutating requests need header `X-CSRF-Token` (from `GET /api/csrf-token` or 
 | GET | `/api/expenses/:id` | Yes | owner only |
 | PUT | `/api/expenses/:id` | Yes | owner only |
 | DELETE | `/api/expenses/:id` | Yes | owner only |
+| GET | `/api/currency/currencies` | Yes | supported codes |
+| GET | `/api/currency/rates` | Yes | `?base=&symbols=&refresh=` |
+| POST | `/api/currency/convert` | Yes | `{ amount, from, to }` |
+
+See [currency.md](currency.md) for Frankfurter details.

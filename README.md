@@ -7,7 +7,7 @@ Personal finance management and currency conversion (university SoE assignment).
 - Client: HTML, CSS, JavaScript
 - Server: Node.js + Express
 - Database: SQLite (Day 2)
-- FX: Frankfurter API via backend (Day 3)
+- FX: Frankfurter API via backend (GBP/EUR/USD/INR)
 
 ## Run locally
 
@@ -19,7 +19,19 @@ npm start
 
 Open http://localhost:3000 — register, then manage expenses on the dashboard.
 
+## Tests
+
+```bash
+cd Server
+npm test
+```
+
+(Server must already be running.)
+
 ## Docs
 
 - [Architecture](docs/architecture.md)
 - [Schema](docs/schema.md)
+- [API](docs/api.md)
+- [Currency / Frankfurter](docs/currency.md)
+- [Testing](docs/testing.md)
