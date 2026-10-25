@@ -3,7 +3,7 @@
 const config = require('../config');
 const { CURRENCIES } = require('../validators/common');
 
-/** In-memory rate cache — never presented as live when reused. */
+// Short-lived memory cache. If we reuse a value we label it "cache", not "live".
 const cache = new Map();
 
 function roundMoney(value) {
@@ -41,12 +41,7 @@ function writeCache(key, payload) {
   });
 }
 
-/**
- * Fetch latest rates from Frankfurter (ECB data).
- * @param {string} base
- * @param {string[]} symbols
- * @param {{ allowCache?: boolean }} options
- */
+// Talk to Frankfurter from the server only (keeps the browser off the FX API).
 async function fetchRates(base, symbols, options = {}) {
   const allowCache = options.allowCache !== false;
   const from = assertCurrency(base, 'Base currency');
@@ -153,11 +148,7 @@ async function fetchRates(base, symbols, options = {}) {
   };
 }
 
-/**
- * Convert amount using provider rates.
- * Rates from fetchRates(base=to): rates[from] = units of `from` per 1 `to`.
- * So amount_in_to = amount_in_from / rates[from].
- */
+// Convert using rates where base = "to". Then: converted = amount / rates[from].
 async function convertAmount(amount, fromCurrency, toCurrency, options = {}) {
   if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0) {
     const err = new Error('Amount must be a non-negative number');
@@ -190,7 +181,7 @@ async function convertAmount(amount, fromCurrency, toCurrency, options = {}) {
     throw err;
   }
 
-  // 1 `to` = rateFromPerTo `from`  =>  1 `from` = 1/rateFromPerTo `to`
+  // Frankfurter gives "how many FROM per 1 TO", so we flip it for the multiply.
   const rate = 1 / rateFromPerTo;
   const converted = roundMoney(amount * rate);
 

@@ -26,11 +26,7 @@ function setFxNote(type, message) {
   el.textContent = message;
 }
 
-/**
- * Rates are fetched with base = display currency.
- * rates[from] = units of `from` per 1 display unit.
- * converted = amount / rates[from]
- */
+// Turn a stored amount into the currency the user picked for display only.
 function convertToDisplay(amount, fromCurrency) {
   if (!rateBundle || !rateBundle.rates) return null;
   if (fromCurrency === displayCurrency) {

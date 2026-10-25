@@ -40,6 +40,7 @@ function listExpenses(userId, category) {
     .map(mapExpense);
 }
 
+// Always filter by user_id so one account can't read another person's rows.
 function getExpenseForUser(userId, expenseId) {
   return mapExpense(
     getDb()

@@ -1,5 +1,6 @@
 'use strict';
 
+// Remembers the CSRF token for this page so we don't refetch it every click.
 let csrfToken = null;
 
 const api = {
@@ -26,11 +27,13 @@ const api = {
       ...options.headers,
     };
 
+    // Cookie auth means browsers can be tricked into POST — CSRF header blocks that.
     if (!options.skipCsrf && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
       const token = await this.ensureCsrf();
       headers['X-CSRF-Token'] = token;
     }
 
+    // credentials: include the session cookie on same-origin calls.
     const res = await fetch(path, {
       credentials: 'same-origin',
       ...options,
