@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PocketFlow — Sign in</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main" class="auth-page">
+      <section class="auth-panel" aria-labelledby="auth-heading">
+        <p class="brand">PocketFlow</p>
+        <p class="brand-tag">Personal finance and currency conversion</p>
+
+        <div class="tabs" role="tablist" aria-label="Authentication">
+          <button type="button" class="tab" role="tab" id="tab-login" aria-selected="true" aria-controls="panel-login">
+            Sign in
+          </button>
+          <button type="button" class="tab" role="tab" id="tab-register" aria-selected="false" aria-controls="panel-register">
+            Register
+          </button>
+        </div>
+
+        <p id="auth-status" class="msg msg-warn" role="status">
+          Temporary UI — auth API arrives on Day 2. Use Continue to preview the dashboard.
+        </p>
+
+        <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+          <h1 id="auth-heading" class="hidden">Sign in</h1>
+          <form id="login-form" class="form-stack" novalidate>
+            <label>
+              Email
+              <input type="email" name="email" autocomplete="username" required />
+            </label>
+            <label>
+              Password
+              <input type="password" name="password" autocomplete="current-password" required minlength="8" />
+            </label>
+            <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+          </form>
+        </div>
+
+        <div id="panel-register" class="hidden" role="tabpanel" aria-labelledby="tab-register">
+          <form id="register-form" class="form-stack" novalidate>
+            <label>
+              Email
+              <input type="email" name="email" autocomplete="username" required />
+            </label>
+            <label>
+              Password
+              <input type="password" name="password" autocomplete="new-password" required minlength="8" />
+            </label>
+            <label>
+              Confirm password
+              <input type="password" name="confirm" autocomplete="new-password" required minlength="8" />
+            </label>
+            <button type="submit" class="btn btn-primary btn-block">Create account</button>
+          </form>
+        </div>
+
+        <p style="margin-top: 1.25rem">
+          <a class="btn btn-secondary btn-block" href="/dashboard.html">Continue to dashboard preview</a>
+        </p>
+      </section>
+    </main>
+    <script src="/js/auth.js" defer></script>
+  </body>
+</html>
