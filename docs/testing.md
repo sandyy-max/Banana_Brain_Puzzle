@@ -1,15 +1,19 @@
-# Testing evidence (Day 3)
+# Testing evidence
 
-## Automated smoke
+## Automated smoke (Day 3–4)
 
 With the server running on port 3000:
 
 ```bash
 cd Server
-node tests/smoke-day3.js
+npm test
 ```
 
-Covers: CSRF, register/login, expenses CRUD, currency rates/convert, bad CSRF, invalid convert, unauthenticated access, logout.
+Covers: CSRF, register/login, expenses CRUD, currency rates/convert, bad CSRF, invalid convert, unauthenticated access, logout, FX provider unreachable.
+
+### Latest run (Day 4)
+
+All smoke checks passed (`npm test`) after final security hardening.
 
 ## Manual / browser
 

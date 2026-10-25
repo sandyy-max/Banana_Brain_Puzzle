@@ -18,7 +18,12 @@ function requireCsrf(req, res, next) {
   const sessionToken = req.session && req.session.csrfToken;
   const headerToken = req.get('X-CSRF-Token');
 
-  if (!sessionToken || !headerToken || sessionToken !== headerToken) {
+  if (
+    !sessionToken ||
+    !headerToken ||
+    sessionToken.length !== headerToken.length ||
+    !crypto.timingSafeEqual(Buffer.from(sessionToken), Buffer.from(headerToken))
+  ) {
     return res.status(403).json({ error: 'Invalid or missing CSRF token' });
   }
 

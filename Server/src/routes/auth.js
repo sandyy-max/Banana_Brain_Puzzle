@@ -66,7 +66,11 @@ router.post('/login', authLimiter, async (req, res, next) => {
 router.post('/logout', requireAuth, (req, res, next) => {
   req.session.destroy((err) => {
     if (err) return next(err);
-    res.clearCookie('connect.sid');
+    res.clearCookie('connect.sid', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+    });
     res.json({ ok: true });
   });
 });
