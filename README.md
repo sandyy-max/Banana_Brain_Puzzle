@@ -1,0 +1,25 @@
+# PocketFlow
+
+Personal finance management and currency conversion (university SoE assignment).
+
+## Stack
+
+- Client: HTML, CSS, JavaScript
+- Server: Node.js + Express
+- Database: SQLite (Day 2)
+- FX: Frankfurter API via backend (Day 3)
+
+## Day 1 — run locally
+
+```bash
+cd Server
+npm install
+npm start
+```
+
+Open http://localhost:3000
+
+## Docs
+
+- [Architecture](docs/architecture.md)
+- [Schema](docs/schema.md)
