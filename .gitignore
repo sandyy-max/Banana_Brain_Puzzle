@@ -8,10 +8,12 @@ node_modules/
 
 # SQLite databases and journals
 *.db
+*.db-shm
+*.db-wal
 *.db-journal
 *.sqlite
 *.sqlite3
-data/
+Server/data/
 
 # Logs
 logs/
