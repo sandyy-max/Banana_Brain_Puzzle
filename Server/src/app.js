@@ -12,7 +12,7 @@ const authRoutes = require('./routes/auth');
 const expenseRoutes = require('./routes/expenses');
 const currencyRoutes = require('./routes/currency');
 
-// Initialise DB schema on startup (does not wipe data)
+// Make sure tables exist. Safe to call every start — it won't wipe user data.
 getDb();
 
 const app = express();
@@ -20,6 +20,7 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
+// Basic browser security headers (CSP allows Google Fonts only).
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -40,8 +41,10 @@ app.use(
   })
 );
 
+// Keep request bodies small so people can't dump huge JSON at us.
 app.use(express.json({ limit: '16kb' }));
 
+// Server-side sessions in a cookie. JS on the page can't read it (httpOnly).
 app.use(
   session({
     name: 'connect.sid',
@@ -57,6 +60,7 @@ app.use(
   })
 );
 
+// Every visitor gets a CSRF token in their session (used on POST/PUT/DELETE).
 app.use(ensureCsrfToken);
 
 app.get('/api/health', (_req, res) => {
@@ -67,10 +71,12 @@ app.get('/api/csrf-token', (req, res) => {
   res.json({ csrfToken: req.session.csrfToken });
 });
 
+// State-changing routes must send a matching X-CSRF-Token header.
 app.use('/api/auth', requireCsrf, authRoutes);
 app.use('/api/expenses', requireCsrf, expenseRoutes);
 app.use('/api/currency', requireCsrf, currencyRoutes);
 
+// Same origin: Express also serves the Client folder (simpler cookies/CSRF).
 const clientDir = path.join(__dirname, '..', '..', 'Client');
 app.use(express.static(clientDir));
 

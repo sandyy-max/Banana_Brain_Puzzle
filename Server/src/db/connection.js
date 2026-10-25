@@ -10,6 +10,7 @@ const schemaPath = path.join(__dirname, 'schema.sql');
 
 let db;
 
+// One shared connection for the process. Creates the file + tables if needed.
 function getDb() {
   if (db) return db;
 
@@ -17,6 +18,7 @@ function getDb() {
 
   db = new Database(dbPath);
   db.pragma('journal_mode = WAL');
+  // SQLite turns FK checks off by default — turn them on every time.
   db.pragma('foreign_keys = ON');
 
   const schema = fs.readFileSync(schemaPath, 'utf8');

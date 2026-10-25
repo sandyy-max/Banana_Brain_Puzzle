@@ -4,6 +4,7 @@ const argon2 = require('argon2');
 const { getDb } = require('../db/connection');
 const { normalizeEmail, validatePassword } = require('../validators/common');
 
+// Argon2id is a solid default for password hashing (slow on purpose).
 const ARGON2_OPTIONS = {
   type: argon2.argon2id,
   memoryCost: 19456,
@@ -19,6 +20,7 @@ async function verifyPassword(hash, password) {
   try {
     return await argon2.verify(hash, password);
   } catch {
+    // Treat broken/unknown hashes as "wrong password" instead of crashing.
     return false;
   }
 }
@@ -69,7 +71,7 @@ async function authenticateUser(rawEmail, password) {
   }
 
   const user = findUserByEmail(email);
-  // Constant-ish failure message — do not reveal which field failed
+  // Same error either way so we don't tip off whether the email exists.
   if (!user || !(await verifyPassword(user.password_hash, password))) {
     const err = new Error('Invalid email or password');
     err.status = 401;

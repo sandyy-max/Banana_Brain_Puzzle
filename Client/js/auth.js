@@ -1,5 +1,6 @@
 'use strict';
 
+// Login / register page behaviour (tabs + form submit → API).
 (function initAuthUi() {
   const tabLogin = document.getElementById('tab-login');
   const tabRegister = document.getElementById('tab-register');
@@ -37,6 +38,7 @@
     }
   }
 
+  // preventDefault stops a normal page reload; we talk to Express with fetch instead.
   document.getElementById('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;

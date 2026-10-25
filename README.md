@@ -45,7 +45,7 @@ npm test
 
 ## Assignment themes (evidence)
 
-1. **Version control** — conventional commits on `main`, release tag `v1.0.0`
+1. **Version control** — `main` / `develop` / feature branches, commits, tag `v1.0.0` (see [version-control.md](docs/version-control.md))
 2. **Event-driven** — form listeners + async `fetch` in `Client/js/`
 3. **Interoperability** — JSON HTTP Client↔Server; Frankfurter from backend
 4. **Virtual identity** — register/login, hashed passwords, sessions, ownership

@@ -24,7 +24,7 @@ router.post('/register', authLimiter, async (req, res, next) => {
 
     const user = await registerUser(req.body.email, req.body.password);
 
-    // Establish session after registration
+    // New session id after signup (helps stop session fixation attacks).
     await new Promise((resolve, reject) => {
       req.session.regenerate((err) => (err ? reject(err) : resolve()));
     });
@@ -48,6 +48,7 @@ router.post('/login', authLimiter, async (req, res, next) => {
 
     const user = await authenticateUser(req.body.email, req.body.password);
 
+    // Same as register: rotate the session when the user becomes logged in.
     await new Promise((resolve, reject) => {
       req.session.regenerate((err) => (err ? reject(err) : resolve()));
     });
