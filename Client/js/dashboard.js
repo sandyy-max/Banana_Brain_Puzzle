@@ -3,6 +3,8 @@
 let expenses = [];
 let editingId = null;
 let submitting = false;
+let rateBundle = null;
+let displayCurrency = 'GBP';
 
 function money(amount, currency) {
   try {
@@ -18,10 +20,25 @@ function setFormStatus(type, message) {
   el.textContent = message;
 }
 
-function formatTotals(byCurrency) {
-  const entries = Object.entries(byCurrency || {});
-  if (!entries.length) return money(0, 'GBP');
-  return entries.map(([cur, total]) => money(total, cur)).join(' · ');
+function setFxNote(type, message) {
+  const el = document.getElementById('fx-note');
+  el.className = `msg msg-${type}`;
+  el.textContent = message;
+}
+
+/**
+ * Rates are fetched with base = display currency.
+ * rates[from] = units of `from` per 1 display unit.
+ * converted = amount / rates[from]
+ */
+function convertToDisplay(amount, fromCurrency) {
+  if (!rateBundle || !rateBundle.rates) return null;
+  if (fromCurrency === displayCurrency) {
+    return Math.round(Number(amount) * 100) / 100;
+  }
+  const rate = rateBundle.rates[fromCurrency];
+  if (typeof rate !== 'number' || rate <= 0) return null;
+  return Math.round((Number(amount) / rate) * 100) / 100;
 }
 
 function renderTransactions(rows) {
@@ -38,7 +55,16 @@ function renderTransactions(rows) {
 
   for (const row of rows) {
     const tr = document.createElement('tr');
-    for (const text of [row.expense_date, row.description, row.category, money(row.amount, row.currency)]) {
+
+    const converted = convertToDisplay(row.amount, row.currency);
+    let amountLabel = money(row.amount, row.currency);
+    if (converted != null && row.currency !== displayCurrency) {
+      amountLabel = `${money(converted, displayCurrency)} (stored ${money(row.amount, row.currency)})`;
+    } else if (converted != null) {
+      amountLabel = money(converted, displayCurrency);
+    }
+
+    for (const text of [row.expense_date, row.description || '', row.category, amountLabel]) {
       const td = document.createElement('td');
       td.textContent = text;
       tr.appendChild(td);
@@ -65,39 +91,82 @@ function renderTransactions(rows) {
   }
 }
 
-function renderCategorySummary(byCategory) {
+function renderCategorySummary(rows) {
   const list = document.getElementById('category-summary');
   list.replaceChildren();
-  const entries = Object.entries(byCategory || {}).sort((a, b) => b[1] - a[1]);
+  const totals = {};
+  let missing = false;
+
+  for (const row of rows) {
+    const converted = convertToDisplay(row.amount, row.currency);
+    if (converted == null) {
+      missing = true;
+      continue;
+    }
+    totals[row.category] = (totals[row.category] || 0) + converted;
+  }
+
+  const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
   if (!entries.length) {
     const li = document.createElement('li');
-    li.textContent = 'No category data yet.';
+    li.textContent = missing
+      ? 'Category totals unavailable — exchange rates not loaded.'
+      : 'No category data yet.';
     list.appendChild(li);
     return;
   }
+
   for (const [category, total] of entries) {
     const li = document.createElement('li');
     const name = document.createElement('span');
     name.textContent = category;
     const value = document.createElement('strong');
-    value.textContent = Number(total).toFixed(2);
-    value.title = 'Sum of stored amounts (mixed currencies not converted yet)';
+    value.textContent = money(total, displayCurrency);
     li.append(name, value);
     list.appendChild(li);
   }
 }
 
-function updateSummary(summary, visibleCount) {
-  document.getElementById('sum-total').textContent = formatTotals(summary.totalsByCurrency);
-  document.getElementById('sum-month').textContent = formatTotals(summary.monthTotalsByCurrency);
-  document.getElementById('sum-count').textContent = String(visibleCount);
+function updateSummary(rows) {
+  let total = 0;
+  let monthTotal = 0;
+  let missing = false;
+  const now = new Date();
+  const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+  for (const row of rows) {
+    const converted = convertToDisplay(row.amount, row.currency);
+    if (converted == null) {
+      missing = true;
+      continue;
+    }
+    total += converted;
+    if (row.expense_date.startsWith(monthPrefix)) monthTotal += converted;
+  }
+
+  document.getElementById('sum-total').textContent = missing && !rows.length
+    ? money(0, displayCurrency)
+    : missing && total === 0 && rows.length
+      ? 'Rates unavailable'
+      : money(total, displayCurrency);
+  document.getElementById('sum-month').textContent =
+    missing && monthTotal === 0 && rows.some((r) => r.expense_date.startsWith(monthPrefix))
+      ? 'Rates unavailable'
+      : money(monthTotal, displayCurrency);
+  document.getElementById('sum-count').textContent = String(rows.length);
+
+  const hintTotal = document.querySelector('#sum-total')?.parentElement?.querySelector('.hint');
+  if (hintTotal) {
+    hintTotal.textContent = `Display conversion to ${displayCurrency} (stored amounts unchanged)`;
+  }
 }
 
 function applyFilter() {
   const category = document.getElementById('filter-category').value;
   const rows = category ? expenses.filter((r) => r.category === category) : expenses;
   renderTransactions(rows);
-  updateSummary(window.__lastSummary || { totalsByCurrency: {}, monthTotalsByCurrency: {} }, rows.length);
+  renderCategorySummary(rows);
+  updateSummary(rows);
 }
 
 function startEdit(row) {
@@ -123,14 +192,38 @@ function resetForm() {
   form.querySelector('button[type="submit"]').textContent = 'Save expense';
 }
 
+async function loadRates(refresh = false) {
+  displayCurrency = document.getElementById('display-currency').value;
+  const q = new URLSearchParams({ base: displayCurrency });
+  if (refresh) q.set('refresh', '1');
+  try {
+    rateBundle = await window.api.get(`/api/currency/rates?${q.toString()}`);
+    const sourceLabel =
+      rateBundle.source === 'cache'
+        ? 'Cached rates (not a fresh live pull)'
+        : rateBundle.source === 'live'
+          ? 'Live rates'
+          : 'Rates';
+    const when = rateBundle.rateDate ? `ECB date ${rateBundle.rateDate}` : 'date n/a';
+    const retrieved = rateBundle.retrievedAt
+      ? `retrieved ${new Date(rateBundle.retrievedAt).toLocaleString()}`
+      : '';
+    setFxNote(
+      rateBundle.source === 'cache' ? 'warn' : 'info',
+      `${sourceLabel} via Frankfurter · base ${rateBundle.base} · ${when}${retrieved ? ` · ${retrieved}` : ''}. Display only — stored transactions are unchanged.`
+    );
+  } catch (err) {
+    rateBundle = null;
+    setFxNote('error', `Currency rates unavailable: ${err.message}. Showing stored amounts only.`);
+  }
+}
+
 async function loadExpenses() {
   setFormStatus('info', 'Loading…');
   const category = document.getElementById('filter-category').value;
   const query = category ? `?category=${encodeURIComponent(category)}` : '';
   const data = await window.api.get(`/api/expenses${query}`);
   expenses = data.expenses || [];
-  window.__lastSummary = data.summary || {};
-  renderCategorySummary(data.summary && data.summary.byCategory);
   applyFilter();
   setFormStatus('success', 'Up to date.');
 }
@@ -159,12 +252,10 @@ async function requireSession() {
     dateInput.value = new Date().toISOString().slice(0, 10);
   }
 
-  const badge = document.querySelector('.placeholder-badge');
-  if (badge) badge.remove();
-
   const lead = document.querySelector('.page-lead');
   if (lead) {
-    lead.textContent = 'Track spending and manage your transactions. Currency conversion arrives on Day 3.';
+    lead.textContent =
+      'Track spending, filter transactions, and convert display amounts using live Frankfurter rates.';
   }
 
   document.getElementById('filter-category').addEventListener('change', async () => {
@@ -173,6 +264,11 @@ async function requireSession() {
     } catch (err) {
       setFormStatus('error', err.message);
     }
+  });
+
+  document.getElementById('display-currency').addEventListener('change', async () => {
+    await loadRates(false);
+    applyFilter();
   });
 
   document.getElementById('btn-logout').addEventListener('click', async () => {
@@ -222,6 +318,7 @@ async function requireSession() {
   try {
     await window.api.ensureCsrf();
     await requireSession();
+    await loadRates(true);
     await loadExpenses();
   } catch (err) {
     if (err.status === 401) {

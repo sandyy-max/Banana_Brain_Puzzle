@@ -19,7 +19,7 @@
       <div class="nav-actions">
         <span class="user-chip" id="user-label">Preview mode</span>
         <a class="btn btn-ghost" href="/index.html">Sign in</a>
-        <button type="button" class="btn btn-secondary" id="btn-logout" disabled title="Available after Day 2 auth">
+        <button type="button" class="btn btn-secondary" id="btn-logout" disabled>
           Log out
         </button>
       </div>
@@ -28,7 +28,7 @@
     <main id="main" class="main">
       <h1 class="page-title">Dashboard</h1>
       <p class="page-lead">
-        Track spending and manage your transactions. Currency conversion arrives on Day 3.
+        Track spending, filter transactions, and convert display amounts using live exchange rates.
       </p>
 
       <section class="summary-grid" aria-label="Spending summary">
@@ -72,13 +72,11 @@
                 <option value="GBP">GBP</option>
                 <option value="EUR">EUR</option>
                 <option value="USD">USD</option>
-                <option value="NPR">NPR</option>
+                <option value="INR">INR</option>
               </select>
             </label>
           </div>
-          <p id="fx-note" class="msg msg-info" role="status">
-            Display conversion is a Day 3 feature (Frankfurter via backend). Amounts below are stored values.
-          </p>
+          <p id="fx-note" class="msg msg-info" role="status">Loading exchange rates…</p>
           <div class="table-wrap">
             <table>
               <thead>
@@ -113,7 +111,7 @@
                   <option value="GBP">GBP</option>
                   <option value="EUR">EUR</option>
                   <option value="USD">USD</option>
-                  <option value="NPR">NPR</option>
+                  <option value="INR">INR</option>
                 </select>
               </label>
             </div>
