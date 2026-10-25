@@ -10,7 +10,8 @@ const CATEGORIES = Object.freeze([
   'Other',
 ]);
 
-const CURRENCIES = Object.freeze(['GBP', 'EUR', 'USD', 'NPR']);
+// Frankfurter/ECB does not publish NPR — INR is used instead for live conversion.
+const CURRENCIES = Object.freeze(['GBP', 'EUR', 'USD', 'INR']);
 
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);

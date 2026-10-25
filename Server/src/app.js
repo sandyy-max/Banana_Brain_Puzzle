@@ -10,6 +10,7 @@ const { ensureCsrfToken, requireCsrf } = require('./middleware/csrf');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/auth');
 const expenseRoutes = require('./routes/expenses');
+const currencyRoutes = require('./routes/currency');
 
 // Initialise DB schema on startup (does not wipe data)
 getDb();
@@ -59,7 +60,7 @@ app.use(
 app.use(ensureCsrfToken);
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'PocketFlow', day: 2 });
+  res.json({ status: 'ok', service: 'PocketFlow', day: 3 });
 });
 
 app.get('/api/csrf-token', (req, res) => {
@@ -68,6 +69,7 @@ app.get('/api/csrf-token', (req, res) => {
 
 app.use('/api/auth', requireCsrf, authRoutes);
 app.use('/api/expenses', requireCsrf, expenseRoutes);
+app.use('/api/currency', requireCsrf, currencyRoutes);
 
 const clientDir = path.join(__dirname, '..', '..', 'Client');
 app.use(express.static(clientDir));
