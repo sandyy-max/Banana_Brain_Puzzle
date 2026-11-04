@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile · Banana Brain</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/index.html"><div class="brand-mark">B</div><div class="brand-text"><h1>Banana Brain</h1><p>Your profile</p></div></a>
+        <nav class="nav" id="nav"></nav>
+      </header>
+      <section class="panel list-card">
+        <div class="page-head">
+          <h2 id="profile-name">Profile</h2>
+          <p class="hint" id="profile-email"></p>
+        </div>
+        <div class="profile-grid" id="profile-stats"></div>
+        <div class="daily-box" id="daily-box"></div>
+        <h2>Game history</h2>
+        <div id="history"></div>
+      </section>
+      <footer class="site-footer"><p>© 2026 Sandhya · MIT License</p><p>Made with love by Sandhya</p></footer>
+    </div>
+    <script type="module">
+      import { loadProfile } from '../js/leaderboard.js';
+      loadProfile();
+    </script>
+  </body>
+</html>

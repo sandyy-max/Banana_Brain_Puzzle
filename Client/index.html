@@ -1,71 +1,101 @@
+<!-- Play screen. Login is required. -->
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PocketFlow — Sign in</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Banana Brain</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/css/styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/components.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <main id="main" class="auth-page">
-      <section class="auth-panel" aria-labelledby="auth-heading">
-        <p class="brand">PocketFlow</p>
-        <p class="brand-tag">Personal finance and currency conversion</p>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/index.html">
+          <div class="brand-mark">B</div>
+          <div class="brand-text">
+            <h1>Banana Brain</h1>
+            <p>Find the missing digit</p>
+          </div>
+        </a>
+        <nav class="nav" id="nav"></nav>
+      </header>
 
-        <div class="tabs" role="tablist" aria-label="Authentication">
-          <button type="button" class="tab" role="tab" id="tab-login" aria-selected="true" aria-controls="panel-login">
-            Sign in
-          </button>
-          <button type="button" class="tab" role="tab" id="tab-register" aria-selected="false" aria-controls="panel-register">
-            Register
-          </button>
-        </div>
+      <div class="daily-box" id="daily-status">Loading daily challenge…</div>
 
-        <p id="auth-status" class="msg msg-info" role="status">Connecting…</p>
+      <div class="stats-row" aria-live="polite">
+        <div class="stat-pill"><span>Score</span><strong id="stat-score">0</strong></div>
+        <div class="stat-pill"><span>Correct</span><strong id="stat-correct">0</strong></div>
+        <div class="stat-pill"><span>Played</span><strong id="stat-played">0</strong></div>
+        <div class="stat-pill"><span>Computer</span><strong id="stat-bot">0</strong></div>
+      </div>
 
-        <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
-          <h1 id="auth-heading" class="hidden">Sign in</h1>
-          <form id="login-form" class="form-stack" novalidate>
-            <label>
-              Email
-              <input type="email" name="email" autocomplete="username" required />
-            </label>
-            <label>
-              Password
-              <input type="password" name="password" autocomplete="current-password" required minlength="8" />
-            </label>
-            <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+      <main class="hero-panel">
+        <section class="panel puzzle-panel">
+          <div class="puzzle-stage" id="puzzle-stage">
+            <div class="placeholder" id="placeholder">
+              <h2>Start a game</h2>
+              <p>You need an account. Fetch a Banana API puzzle and type the missing digit before time runs out.</p>
+            </div>
+            <div class="loading-overlay" id="loading">
+              <div class="spinner" role="status" aria-label="Loading"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel play-panel">
+          <h2>Play</h2>
+          <div id="difficulty" data-value="medium" class="level-row">
+            <button type="button" data-level="easy">Easy</button>
+            <button type="button" data-level="medium" class="active">Medium</button>
+            <button type="button" data-level="hard">Hard</button>
+          </div>
+          <label class="check"><input type="checkbox" id="vs-computer" /> Play against computer</label>
+          <div class="timer" id="timer">--</div>
+          <form class="answer-form" id="answer-form">
+            <label for="answer">Your answer</label>
+            <input id="answer" name="answer" type="number" inputmode="numeric" placeholder="e.g. 7" autocomplete="off" />
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="btn-new">Start game</button>
+              <button type="submit" class="btn btn-secondary" id="btn-submit">Check</button>
+              <button type="button" class="btn btn-ghost" id="btn-next">Next puzzle</button>
+              <button type="button" class="btn btn-ghost" id="btn-end">End game</button>
+            </div>
           </form>
-        </div>
+          <div class="feedback" id="feedback" role="status"></div>
+        </section>
+      </main>
 
-        <div id="panel-register" class="hidden" role="tabpanel" aria-labelledby="tab-register">
-          <form id="register-form" class="form-stack" novalidate>
-            <label>
-              Email
-              <input type="email" name="email" autocomplete="username" required />
-            </label>
-            <label>
-              Password
-              <input type="password" name="password" autocomplete="new-password" required minlength="8" />
-            </label>
-            <label>
-              Confirm password
-              <input type="password" name="confirm" autocomplete="new-password" required minlength="8" />
-            </label>
-            <button type="submit" class="btn btn-primary btn-block">Create account</button>
-          </form>
+      <section class="panel rules-panel">
+        <div>
+          <h2>Rules</h2>
+          <ul>
+            <li>Type the missing digit from the picture.</li>
+            <li>Wrong or late answers score 0.</li>
+            <li>End game to save your score and try the daily challenge (20+ points = 15 coins, once per day).</li>
+          </ul>
+          <div class="level-cards">
+            <article><h3>Easy</h3><p>45s · 5 pts</p></article>
+            <article><h3>Medium</h3><p>30s · 10 pts</p></article>
+            <article><h3>Hard</h3><p>20s · 15 pts</p></article>
+          </div>
         </div>
-
+        <div>
+          <h2>Tips</h2>
+          <ul>
+            <li>Computer mode uses the same puzzle; the bot scores on chance, not the leaked solution in the browser.</li>
+            <li>Sound starts after your first click. Use Sound on/off in the header.</li>
+          </ul>
+        </div>
       </section>
-    </main>
-    <script src="/js/api.js" defer></script>
-    <script src="/js/auth.js" defer></script>
+      <footer class="site-footer">
+        <p>© 2026 Sandhya · MIT License</p>
+        <p>Made with love by Sandhya</p>
+      </footer>
+    </div>
+    <script type="module" src="/js/game.js"></script>
   </body>
 </html>
