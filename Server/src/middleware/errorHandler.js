@@ -1,18 +1,20 @@
-'use strict';
-
-function notFound(_req, res) {
-  res.status(404).json({ error: 'Not found' });
+// JSON errors for the client. Hide internals when NODE_ENV is production.
+function notFound(req, res) {
+  res.status(404).json({ ok: false, error: 'Route not found' });
 }
 
-function errorHandler(err, _req, res, _next) {
+function errorHandler(err, req, res, next) {
   const status = err.status || 500;
+  const message =
+    status === 500 && process.env.NODE_ENV === 'production'
+      ? 'Internal server error'
+      : err.message || 'Unexpected error';
+
   if (status >= 500) {
-    console.error('Server error:', err.message);
+    console.error('[error]', err);
   }
 
-  res.status(status).json({
-    error: status >= 500 ? 'Internal server error' : err.message || 'Request failed',
-  });
+  res.status(status).json({ ok: false, error: message });
 }
 
 module.exports = { notFound, errorHandler };

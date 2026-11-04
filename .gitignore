@@ -1,38 +1,30 @@
-# Dependencies
 node_modules/
-
-# Environment and secrets
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
-# SQLite databases and journals
 *.db
-*.db-shm
-*.db-wal
-*.db-journal
 *.sqlite
 *.sqlite3
-Server/data/
+Server/data/*.db
+Server/data/*.db-*
+Server/data/pglite/
+Server/data/pgdata/
 
-# Logs
 logs/
 *.log
-npm-debug.log*
 
-# OS / editor
+coverage/
+dist/
+build/
+
 .DS_Store
 Thumbs.db
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/package.schema.json
 .idea/
-*.swp
-*~
 
-# Test / coverage
-coverage/
-.nyc_output/
+# Personal study notes — not for GitHub
+MY_FILE_GUIDE.md
 
-# Build / temp
-tmp/
-temp/
-dist/

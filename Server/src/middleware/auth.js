@@ -1,11 +1,15 @@
-'use strict';
-
-// Blocks the route unless the request has a logged-in session.
+/** 401 unless the session has a userId. */
 function requireAuth(req, res, next) {
-  if (!req.session || !req.session.userId) {
-    return res.status(401).json({ error: 'Authentication required' });
+  if (!req.session?.userId) {
+    return res.status(401).json({ ok: false, error: 'Login required.' });
   }
   next();
 }
 
-module.exports = { requireAuth };
+/** Attaches req.userId when present; guests still allowed. */
+function optionalAuth(req, res, next) {
+  req.userId = req.session?.userId || null;
+  next();
+}
+
+module.exports = { requireAuth, optionalAuth };

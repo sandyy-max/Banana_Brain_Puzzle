@@ -1,86 +1,74 @@
-'use strict';
-
+// Wires middleware, static Client files, and /api routes.
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
+const pgSession = require('connect-pg-simple')(session);
 const helmet = require('helmet');
-const config = require('./config');
-const { getDb } = require('./db/connection');
-const { ensureCsrfToken, requireCsrf } = require('./middleware/csrf');
+const cors = require('cors');
+const { createGameService } = require('./services/game.service');
+const { createGameController } = require('./controllers/game.controller');
+const { createGameRoutes } = require('./routes/game.routes');
+const { createAuthRoutes } = require('./routes/auth.routes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
-const authRoutes = require('./routes/auth');
-const expenseRoutes = require('./routes/expenses');
-const currencyRoutes = require('./routes/currency');
+const { getPool } = require('./config/database');
 
-// Make sure tables exist. Safe to call every start — it won't wipe user data.
-getDb();
+function createApp(env) {
+  const app = express();
+  const gameController = createGameController(createGameService(env));
 
-const app = express();
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+      crossOriginEmbedderPolicy: false,
+    })
+  );
+  app.use(cors({ origin: true, credentials: true }));
+  app.use(express.json({ limit: '32kb' }));
+  app.use(express.urlencoded({ extended: false }));
 
-app.disable('x-powered-by');
-app.set('trust proxy', 1);
-
-// Basic browser security headers (CSP allows Google Fonts only).
-app.use(
-  helmet({
-    contentSecurityPolicy: {
-      useDefaults: true,
-      directives: {
-        "default-src": ["'self'"],
-        "script-src": ["'self'"],
-        "style-src": ["'self'", 'https://fonts.googleapis.com'],
-        "font-src": ["'self'", 'https://fonts.gstatic.com'],
-        "img-src": ["'self'", 'data:'],
-        "connect-src": ["'self'"],
-        "object-src": ["'none'"],
-        "base-uri": ["'self'"],
-        "form-action": ["'self'"],
-      },
-    },
-    crossOriginEmbedderPolicy: false,
-  })
-);
-
-// Keep request bodies small so people can't dump huge JSON at us.
-app.use(express.json({ limit: '16kb' }));
-
-// Server-side sessions in a cookie. JS on the page can't read it (httpOnly).
-app.use(
-  session({
-    name: 'connect.sid',
-    secret: config.sessionSecret,
+  const sessionConfig = {
+    name: 'banana.sid',
+    secret: env.sessionSecret,
     resave: false,
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
       sameSite: 'lax',
-      secure: config.nodeEnv === 'production',
-      maxAge: 1000 * 60 * 60 * 8, // 8 hours
+      secure: env.nodeEnv === 'production',
+      maxAge: 1000 * 60 * 60 * 8,
     },
-  })
-);
+  };
 
-// Every visitor gets a CSRF token in their session (used on POST/PUT/DELETE).
-app.use(ensureCsrfToken);
+  // connect-pg-simple needs a real pg Pool. PGlite uses the default memory store.
+  const pgPool = getPool();
+  if (env.nodeEnv !== 'test' && pgPool) {
+    sessionConfig.store = new pgSession({
+      pool: pgPool,
+      tableName: 'session',
+      createTableIfMissing: false,
+    });
+  }
 
-app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'PocketFlow', day: 3 });
-});
+  app.use(session(sessionConfig));
 
-app.get('/api/csrf-token', (req, res) => {
-  res.json({ csrfToken: req.session.csrfToken });
-});
+  const clientPath = path.resolve(__dirname, '../../Client');
+  app.use(express.static(clientPath));
 
-// State-changing routes must send a matching X-CSRF-Token header.
-app.use('/api/auth', requireCsrf, authRoutes);
-app.use('/api/expenses', requireCsrf, expenseRoutes);
-app.use('/api/currency', requireCsrf, currencyRoutes);
+  app.get('/api/health', (req, res) => {
+    res.json({ ok: true, service: 'banana-brain' });
+  });
 
-// Same origin: Express also serves the Client folder (simpler cookies/CSRF).
-const clientDir = path.join(__dirname, '..', '..', 'Client');
-app.use(express.static(clientDir));
+  app.use('/api/auth', createAuthRoutes());
+  app.use('/api/game', createGameRoutes(gameController));
 
-app.use('/api', notFound);
-app.use(errorHandler);
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) return next();
+    res.sendFile(path.join(clientPath, 'index.html'));
+  });
 
-module.exports = app;
+  app.use(notFound);
+  app.use(errorHandler);
+  return app;
+}
+
+module.exports = { createApp };
