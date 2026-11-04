@@ -1,61 +1,36 @@
-# PocketFlow
+# Banana Brain
 
-**PocketFlow: A Personal Finance Management and Currency Conversion Platform**
+CIS046-3 puzzle game. Log in, solve Banana API pictures, keep score.
 
-University software engineering assignment — expenses, sessions auth, and live FX via Frankfurter.
+## Run
 
-## Stack
-
-| Layer | Tech |
-|-------|------|
-| Client | HTML, CSS, JavaScript |
-| Server | Node.js, Express |
-| DB | SQLite (`better-sqlite3`) |
-| Auth | Sessions, Argon2id, CSRF |
-| FX | Frankfurter (backend only) |
-
-## Quick start
-
-```bash
-cd Server
+```powershell
+cd d:\Level_6\SoE_Assignment\Puzzle
+copy .env.example .env
 npm install
-copy .env.example .env   # Windows; set a real SESSION_SECRET
 npm start
 ```
 
-Open http://localhost:3000
+Open http://localhost:3000 — you will be sent to **login**. Register, then play.
 
-## Tests
+`npm test` runs the automated checks.
 
-Server must be running:
+## What you can do
 
-```bash
-cd Server
-npm test
-```
+- Register / log in / log out (required before play)
+- Easy / Medium / Hard
+- Optional computer opponent
+- Daily challenge: finish a game with 20+ points → 15 coins, once per day
+- Leaderboard, profile, history, mute sound
 
-## Docs
+## Stack
 
-- [Architecture](docs/architecture.md) · [Diagram](docs/architecture-diagram.md)
-- [Schema](docs/schema.md) · [API](docs/api.md)
-- [Currency](docs/currency.md) · [Testing](docs/testing.md)
-- [Security review](docs/security-review.md)
-- [Acknowledgements](docs/acknowledgements.md)
-- [Video plan](docs/video-plan.md)
+Browser (HTML/CSS/JS) → Express → PostgreSQL (PGlite by default, or `DATABASE_URL` for a real server) → Banana API
 
-## Assignment themes (evidence)
+Puzzle **solutions stay on the server**. Coins are awarded only on the server.
 
-1. **Version control** — `main` / `develop` / feature branches, commits, tag `v1.0.0` (see [version-control.md](docs/version-control.md))
-2. **Event-driven** — form listeners + async `fetch` in `Client/js/`
-3. **Interoperability** — JSON HTTP Client↔Server; Frankfurter from backend
-4. **Virtual identity** — register/login, hashed passwords, sessions, ownership
+If `DATABASE_URL` is empty, PGlite stores data in `Server/data/pglite` (PostgreSQL SQL, no Postgres install). Old SQLite files are copied on first start if present, then left in place.
 
-## Limitations
+## Licence
 
-- In-memory sessions; demo `SESSION_SECRET` for local only
-- Display conversion uses **current** rates (not historical)
-- Currencies: GBP, EUR, USD, INR (NPR not on Frankfurter/ECB)
-
-## License
-
-Coursework — not production software.
+MIT. Made with love by Sandhya.
