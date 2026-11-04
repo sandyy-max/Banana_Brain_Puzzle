@@ -5,7 +5,6 @@ CIS046-3 puzzle game. Log in, solve Banana API pictures, keep score.
 ## Run
 
 ```powershell
-cd d:\Level_6\SoE_Assignment\Puzzle
 copy .env.example .env
 npm install
 npm start
