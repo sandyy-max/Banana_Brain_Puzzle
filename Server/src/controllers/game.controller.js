@@ -2,11 +2,7 @@
 function createGameController(gameService) {
   async function begin(req, res, next) {
     try {
-      const game = await gameService.beginGame(
-        req.session,
-        req.body?.difficulty,
-        req.body?.vsComputer
-      );
+      const game = await gameService.beginGame(req.session, req.body?.difficulty);
       res.json({ ok: true, game });
     } catch (error) {
       next(error);
@@ -16,11 +12,7 @@ function createGameController(gameService) {
   async function newPuzzle(req, res, next) {
     try {
       if (!req.session.gameRun?.gameId) {
-        await gameService.beginGame(
-          req.session,
-          req.session.gameRun?.difficulty || 'medium',
-          req.session.gameRun?.vsComputer
-        );
+        await gameService.beginGame(req.session, req.session.gameRun?.difficulty || 'medium');
       }
       const puzzle = await gameService.startRound(req.session);
       res.json({ ok: true, ...puzzle });

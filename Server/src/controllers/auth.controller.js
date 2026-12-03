@@ -7,6 +7,7 @@ async function register(req, res, next) {
     req.session.regenerate((err) => {
       if (err) return next(err);
       req.session.userId = user.id;
+      req.session.role = user.role;
       res.status(201).json({ ok: true, user });
     });
   } catch (error) {
@@ -20,6 +21,7 @@ async function login(req, res, next) {
     req.session.regenerate((err) => {
       if (err) return next(err);
       req.session.userId = user.id;
+      req.session.role = user.role;
       res.json({ ok: true, user });
     });
   } catch (error) {
@@ -53,4 +55,53 @@ async function profile(req, res, next) {
   }
 }
 
-module.exports = { register, login, me, logout, profile };
+async function adminUsers(req, res, next) {
+  try {
+    const users = await authService.listUsersForAdmin();
+    res.json({ ok: true, users });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function adminStats(req, res, next) {
+  try {
+    const stats = await authService.adminStats();
+    res.json({ ok: true, stats });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function adminSetStatus(req, res, next) {
+  try {
+    const user = await authService.setPlayerSuspended(
+      Number(req.params.id),
+      Boolean(req.body?.suspended)
+    );
+    res.json({ ok: true, user });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function adminDeleteUser(req, res, next) {
+  try {
+    await authService.deletePlayer(Number(req.params.id));
+    res.json({ ok: true });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = {
+  register,
+  login,
+  me,
+  logout,
+  profile,
+  adminUsers,
+  adminStats,
+  adminSetStatus,
+  adminDeleteUser,
+};

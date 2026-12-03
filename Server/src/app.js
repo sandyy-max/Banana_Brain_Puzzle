@@ -9,6 +9,7 @@ const { createGameService } = require('./services/game.service');
 const { createGameController } = require('./controllers/game.controller');
 const { createGameRoutes } = require('./routes/game.routes');
 const { createAuthRoutes } = require('./routes/auth.routes');
+const { createAdminRoutes } = require('./routes/admin.routes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const { getPool } = require('./config/database');
 
@@ -59,6 +60,7 @@ function createApp(env) {
   });
 
   app.use('/api/auth', createAuthRoutes());
+  app.use('/api/admin', createAdminRoutes());
   app.use('/api/game', createGameRoutes(gameController));
 
   app.get('*', (req, res, next) => {

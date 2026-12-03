@@ -1,9 +1,8 @@
-// Game rules: Banana puzzle, scoring, optional computer opponent, daily coins.
+// Game rules: Banana puzzle, scoring, daily coins.
 const { fetchPuzzle } = require('./bananaApi.service');
 const gameModel = require('../models/game.model');
 const rewardModel = require('../models/reward.model');
 const { resolveDifficulty, getDifficultyConfig } = require('../utils/difficulty');
-const { botScores } = require('../utils/bot');
 
 function createGameService(env) {
   function ensureRun(session) {
@@ -11,11 +10,9 @@ function createGameService(env) {
       session.gameRun = {
         gameId: null,
         difficulty: 'medium',
-        vsComputer: false,
         score: 0,
         played: 0,
         correct: 0,
-        botCorrect: 0,
       };
     }
     return session.gameRun;
@@ -26,28 +23,22 @@ function createGameService(env) {
       score: run.score || 0,
       played: run.played || 0,
       correct: run.correct || 0,
-      botCorrect: run.botCorrect || 0,
       difficulty: run.difficulty || 'medium',
-      vsComputer: Boolean(run.vsComputer),
       gameId: run.gameId || null,
     };
   }
 
-  async function beginGame(session, difficulty, vsComputer) {
+  async function beginGame(session, difficulty) {
     const level = resolveDifficulty(difficulty);
-    const vs = Boolean(vsComputer);
     session.gameRun = {
       gameId: await gameModel.startGame({
         userId: session.userId,
         difficulty: level,
-        vsComputer: vs,
       }),
       difficulty: level,
-      vsComputer: vs,
       score: 0,
       played: 0,
       correct: 0,
-      botCorrect: 0,
     };
     session.currentPuzzle = null;
     return { ...session.gameRun, config: getDifficultyConfig(level) };
@@ -69,7 +60,6 @@ function createGameService(env) {
       issuedAt: session.currentPuzzle.issuedAt,
       timeLimitSec: config.timeLimitSec,
       difficulty: run.difficulty,
-      vsComputer: run.vsComputer,
       stats: publicStats(run),
     };
   }
@@ -99,7 +89,6 @@ function createGameService(env) {
     const solution = session.currentPuzzle.solution;
     const correct = !overTime && answer === solution;
     const points = correct ? config.points : 0;
-    const botCorrect = run.vsComputer ? botScores(run.difficulty) : false;
 
     session.currentPuzzle = null;
     run.played += 1;
@@ -107,13 +96,12 @@ function createGameService(env) {
       run.correct += 1;
       run.score += points;
     }
-    if (botCorrect) run.botCorrect += 1;
 
     if (run.gameId) {
       await gameModel.recordRound({
         gameId: run.gameId,
         wasCorrect: correct,
-        botCorrect: run.vsComputer ? botCorrect : null,
+        botCorrect: null,
         points,
         playerAnswer: overTime ? null : answer,
       });
@@ -124,7 +112,6 @@ function createGameService(env) {
       timedOut: overTime,
       solution,
       pointsAwarded: points,
-      botCorrect: run.vsComputer ? botCorrect : null,
       stats: publicStats(run),
       difficulty: run.difficulty,
       config,

@@ -55,6 +55,9 @@ async function initDatabase(env) {
     pool = new Pool({ connectionString: env.databaseUrl, max: env.nodeEnv === 'test' ? 4 : 10 });
     await pool.query('SELECT 1');
     await applySchema();
+    await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(16) NOT NULL DEFAULT 'player'`);
+    await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended BOOLEAN NOT NULL DEFAULT FALSE`);
+    await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ`);
     return;
   }
 
@@ -68,6 +71,9 @@ async function initDatabase(env) {
   }
   if (pglite.waitReady) await pglite.waitReady;
   await applySchema();
+  await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(16) NOT NULL DEFAULT 'player'`);
+  await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended BOOLEAN NOT NULL DEFAULT FALSE`);
+  await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ`);
 }
 
 function getPool() {

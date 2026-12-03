@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard · Banana Brain</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/pages/admin.html"><div class="brand-mark">B</div><div class="brand-text"><h1>Banana Brain</h1><p>Dashboard</p></div></a>
+        <nav class="nav" id="nav"></nav>
+      </header>
+
+      <section class="stats-row" id="kpi-row"></section>
+
+      <div class="chart-grid">
+        <section class="panel chart-card">
+          <h2>Games by difficulty</h2>
+          <div id="chart-difficulty" class="bars"></div>
+        </section>
+        <section class="panel chart-card">
+          <h2>Games finished (7 days)</h2>
+          <div id="chart-week" class="bars"></div>
+        </section>
+        <section class="panel chart-card">
+          <h2>Answer accuracy</h2>
+          <div id="chart-accuracy" class="bars"></div>
+        </section>
+      </div>
+
+      <section class="panel list-card dash-card">
+        <div class="page-head">
+          <h2>Active players</h2>
+          <p class="hint">Players who are not suspended.</p>
+        </div>
+        <table class="board">
+          <thead>
+            <tr><th>Username</th><th>Email</th><th>Coins</th><th>Last login</th></tr>
+          </thead>
+          <tbody id="active-body"></tbody>
+        </table>
+      </section>
+
+      <section class="panel list-card dash-card" id="players">
+        <div class="page-head">
+          <h2>Player</h2>
+          <p class="hint">Suspend a player to block login. Delete removes the account and their games.</p>
+        </div>
+        <div class="feedback" id="admin-feedback"></div>
+        <table class="board">
+          <thead>
+            <tr><th>ID</th><th>Username</th><th>Role</th><th>Status</th><th>Coins</th><th>Games</th><th></th></tr>
+          </thead>
+          <tbody id="admin-body"></tbody>
+        </table>
+      </section>
+
+      <footer class="site-footer"><p>© 2026 Sandhya · MIT License</p><p>Made with love by Sandhya</p></footer>
+    </div>
+    <script type="module">
+      import { loadAdmin } from '../js/admin.js';
+      loadAdmin();
+    </script>
+  </body>
+</html>

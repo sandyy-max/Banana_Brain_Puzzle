@@ -4,22 +4,29 @@ import { $, isMuted, setMuted, sound } from './ui-sound.js';
 
 export { $ };
 
+function homeAfterLogin(user) {
+  return user?.role === 'admin' ? '/pages/admin.html' : '/index.html';
+}
+
 function navHtml(user) {
-  const play = `<a href="/index.html">Play</a>`;
   const board = `<a href="/pages/leaderboard.html">Leaderboard</a>`;
-  const mute = `<button type="button" class="icon-btn" id="btn-mute">${isMuted() ? 'Sound off' : 'Sound on'}</button>`;
+  const mute = `<button type="button" class="icon-btn" id="btn-mute">${isMuted() ? 'Unmute' : 'Mute'}</button>`;
   if (!user) {
-    return `${play}${board}<a href="/pages/login.html">Log in</a><a href="/pages/register.html">Register</a>${mute}`;
+    return `<a href="/index.html">Play</a>${board}<a href="/pages/login.html">Log in</a><a href="/pages/register.html">Register</a>${mute}`;
   }
   const initial = user.username.slice(0, 1).toUpperCase();
-  return `${play}${board}${mute}
+  const links =
+    user.role === 'admin'
+      ? `<a href="/pages/admin.html">Home</a><a href="/pages/admin.html#players">Player</a>${board}`
+      : `<a href="/index.html">Play</a>${board}`;
+  return `${links}${mute}
     <div class="account" id="account">
       <button type="button" class="account-btn" id="account-btn" aria-haspopup="true">
         <span class="avatar">${initial}</span>
         <span>${user.username}</span>
       </button>
       <div class="account-menu">
-        <a href="/pages/profile.html">Profile</a>
+        ${user.role === 'admin' ? '' : '<a href="/pages/profile.html">Profile</a>'}
         <button type="button" id="btn-logout">Log out</button>
       </div>
     </div>`;
@@ -41,9 +48,12 @@ export async function renderNav({ requireAuth = false, allowGuestPages = false }
     return null;
   }
   if (user && onAuthPage && !allowGuestPages) {
-    location.href = '/index.html';
+    location.href = homeAfterLogin(user);
     return user;
   }
+
+  const brand = document.querySelector('.brand');
+  if (brand && user?.role === 'admin') brand.setAttribute('href', '/pages/admin.html');
 
   if (host) {
     host.innerHTML = navHtml(user);
@@ -51,8 +61,11 @@ export async function renderNav({ requireAuth = false, allowGuestPages = false }
       await authApi.logout();
       location.href = '/pages/login.html';
     });
-    document.querySelector('#btn-mute')?.addEventListener('click', () => {
-      setMuted(!isMuted());
+    document.querySelector('#btn-mute')?.addEventListener('click', async () => {
+      const next = !isMuted();
+      setMuted(next);
+      await sound.unlock();
+      if (!next) sound.click();
       renderNav({ requireAuth, allowGuestPages });
     });
     const account = document.querySelector('#account');
@@ -75,9 +88,13 @@ export function bindAuthForm(mode) {
     feedback.className = 'feedback';
     const payload = Object.fromEntries(new FormData(form).entries());
     try {
-      if (mode === 'register') await authApi.register(payload);
-      else await authApi.login({ username: payload.username, password: payload.password });
-      location.href = '/index.html';
+      if (mode === 'register') {
+        const data = await authApi.register(payload);
+        location.href = homeAfterLogin(data.user);
+      } else {
+        const data = await authApi.login({ username: payload.username, password: payload.password });
+        location.href = homeAfterLogin(data.user);
+      }
     } catch (error) {
       feedback.className = 'feedback show error';
       feedback.textContent = error.message;

@@ -8,7 +8,6 @@ export function setStats(stats) {
     '#stat-score': stats?.score ?? 0,
     '#stat-correct': stats?.correct ?? 0,
     '#stat-played': stats?.played ?? 0,
-    '#stat-bot': stats?.botCorrect ?? 0,
   };
   Object.entries(map).forEach(([sel, value]) => {
     const el = $(sel);

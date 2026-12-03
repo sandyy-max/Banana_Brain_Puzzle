@@ -30,15 +30,14 @@
         <div class="stat-pill"><span>Score</span><strong id="stat-score">0</strong></div>
         <div class="stat-pill"><span>Correct</span><strong id="stat-correct">0</strong></div>
         <div class="stat-pill"><span>Played</span><strong id="stat-played">0</strong></div>
-        <div class="stat-pill"><span>Computer</span><strong id="stat-bot">0</strong></div>
       </div>
 
       <main class="hero-panel">
         <section class="panel puzzle-panel">
           <div class="puzzle-stage" id="puzzle-stage">
             <div class="placeholder" id="placeholder">
-              <h2>Start a game</h2>
-              <p>You need an account. Fetch a Banana API puzzle and type the missing digit before time runs out.</p>
+              <h2><b>Start a Game</b> </h2>
+              <!-- <p>You need an account. Banana puzzle and type the missing digit before time runs out.</p> -->
             </div>
             <div class="loading-overlay" id="loading">
               <div class="spinner" role="status" aria-label="Loading"></div>
@@ -53,7 +52,6 @@
             <button type="button" data-level="medium" class="active">Medium</button>
             <button type="button" data-level="hard">Hard</button>
           </div>
-          <label class="check"><input type="checkbox" id="vs-computer" /> Play against computer</label>
           <div class="timer" id="timer">--</div>
           <form class="answer-form" id="answer-form">
             <label for="answer">Your answer</label>
@@ -86,8 +84,9 @@
         <div>
           <h2>Tips</h2>
           <ul>
-            <li>Computer mode uses the same puzzle; the bot scores on chance, not the leaked solution in the browser.</li>
-            <li>Sound starts after your first click. Use Sound on/off in the header.</li>
+            <li>Use Mute / Unmute in the header.</li>
+            <li>Sound starts after your first click.</li>
+            <li>Register as a player</li>
           </ul>
         </div>
       </section>

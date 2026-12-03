@@ -1,12 +1,12 @@
 // Games and rounds. Score updates run in a transaction.
 const { query, withTransaction } = require('../config/database');
 
-async function startGame({ userId, difficulty, vsComputer }) {
+async function startGame({ userId, difficulty }) {
   const result = await query(
-    `INSERT INTO games (user_id, difficulty, vs_computer)
-     VALUES ($1, $2, $3)
+    `INSERT INTO games (user_id, difficulty)
+     VALUES ($1, $2)
      RETURNING id`,
-    [userId, difficulty, Boolean(vsComputer)]
+    [userId, difficulty]
   );
   return result.rows[0].id;
 }

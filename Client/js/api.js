@@ -28,10 +28,10 @@ async function apiRequest(path, options = {}) {
 
 export const gameApi = {
   health: () => apiRequest('/api/health'),
-  begin: (difficulty, vsComputer = false) =>
+  begin: (difficulty) =>
     apiRequest('/api/game/begin', {
       method: 'POST',
-      body: JSON.stringify({ difficulty, vsComputer }),
+      body: JSON.stringify({ difficulty }),
     }),
   newPuzzle: () => apiRequest('/api/game/puzzle'),
   submitAnswer: (answer, timedOut = false) =>
@@ -54,4 +54,13 @@ export const authApi = {
     apiRequest('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   logout: () => apiRequest('/api/auth/logout', { method: 'POST', body: JSON.stringify({}) }),
   profile: () => apiRequest('/api/auth/profile'),
+  adminUsers: () => apiRequest('/api/admin/users'),
+  adminStats: () => apiRequest('/api/admin/stats'),
+  adminSetStatus: (id, suspended) =>
+    apiRequest(`/api/admin/users/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ suspended }),
+    }),
+  adminDeleteUser: (id) =>
+    apiRequest(`/api/admin/users/${id}`, { method: 'DELETE' }),
 };

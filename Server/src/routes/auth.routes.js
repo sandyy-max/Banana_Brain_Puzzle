@@ -9,7 +9,7 @@ function createAuthRoutes() {
   router.post('/register', authController.register);
   router.post('/login', authController.login);
   router.post('/logout', authController.logout);
-  router.get('/me', authController.me);
+  router.get('/me', requireAuth, authController.me);
   router.get('/profile', requireAuth, authController.profile);
 
   return router;

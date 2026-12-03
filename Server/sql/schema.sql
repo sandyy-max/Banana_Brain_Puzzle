@@ -6,6 +6,9 @@ CREATE TABLE IF NOT EXISTS users (
   email VARCHAR(120) NOT NULL,
   password_hash TEXT NOT NULL,
   coins INTEGER NOT NULL DEFAULT 0,
+  role VARCHAR(16) NOT NULL DEFAULT 'player',
+  suspended BOOLEAN NOT NULL DEFAULT FALSE,
+  last_login_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

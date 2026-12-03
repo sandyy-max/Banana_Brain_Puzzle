@@ -1,4 +1,4 @@
-// Play screen: events, timer, computer opponent, sounds.
+// Play screen: events, timer, sounds.
 import { gameApi } from './api.js';
 import { renderNav } from './auth.js';
 import { sound } from './sound.js';
@@ -48,12 +48,8 @@ function selectedDifficulty() {
   return $('#difficulty')?.dataset.value || 'medium';
 }
 
-function vsComputer() {
-  return Boolean($('#vs-computer')?.checked);
-}
-
 async function beginAndLoad() {
-  sound.unlock();
+  await sound.unlock();
   sound.click();
   clearFeedback();
   setLoading(true);
@@ -61,7 +57,7 @@ async function beginAndLoad() {
   puzzleActive = false;
   stopTimer();
   try {
-    await gameApi.begin(selectedDifficulty(), vsComputer());
+    await gameApi.begin(selectedDifficulty());
     const data = await gameApi.newPuzzle();
     showPuzzleImage(data.question);
     setStats(data.stats);
@@ -116,14 +112,15 @@ async function submitAnswer(timedOut = false, event) {
   try {
     const data = await gameApi.submitAnswer(timedOut ? 0 : Number(raw), timedOut);
     setStats(data.stats);
-    const bot = data.botCorrect == null ? '' : data.botCorrect ? ' Computer scored.' : ' Computer missed.';
-    if (data.timedOut) showFeedback('error', `Time’s up. Solution ${data.solution}.${bot}`);
-    else if (data.correct) {
+    if (data.timedOut) {
+      sound.timeout();
+      showFeedback('error', `Time’s up. Solution ${data.solution}.`);
+    } else if (data.correct) {
       sound.correct();
-      showFeedback('success', `Correct! +${data.pointsAwarded}.${bot}`);
+      showFeedback('success', `Correct! +${data.pointsAwarded}.`);
     } else {
       sound.wrong();
-      showFeedback('error', `Not quite. Solution ${data.solution}.${bot}`);
+      showFeedback('error', `Not quite. Solution ${data.solution}.`);
     }
   } catch (error) {
     showFeedback('error', error.message);
@@ -172,6 +169,7 @@ function bindDifficulty() {
       document.querySelectorAll('[data-level]').forEach((el) => el.classList.remove('active'));
       btn.classList.add('active');
       $('#difficulty').dataset.value = btn.dataset.level;
+      sound.click();
     });
   });
 }
@@ -179,6 +177,10 @@ function bindDifficulty() {
 async function init() {
   const user = await renderNav({ requireAuth: true });
   if (!user) return;
+  if (user.role === 'admin') {
+    location.href = '/pages/admin.html';
+    return;
+  }
   bindDifficulty();
   $('#btn-new')?.addEventListener('click', beginAndLoad);
   $('#btn-next')?.addEventListener('click', nextPuzzle);

@@ -5,7 +5,6 @@ CIS046-3 puzzle game. Log in, solve Banana API pictures, keep score.
 ## Run
 
 ```powershell
-cd d:\Level_6\SoE_Assignment\Puzzle
 copy .env.example .env
 npm install
 npm start
@@ -18,10 +17,10 @@ Open http://localhost:3000 — you will be sent to **login**. Register, then pla
 ## What you can do
 
 - Register / log in / log out (required before play)
+- Players play the game. An admin account sees a dashboard (charts, players) instead of Play. Admin passwords are not shown in the UI.
 - Easy / Medium / Hard
-- Optional computer opponent
 - Daily challenge: finish a game with 20+ points → 15 coins, once per day
-- Leaderboard, profile, history, mute sound
+- Leaderboard, profile, history, mute / unmute
 
 ## Stack
 

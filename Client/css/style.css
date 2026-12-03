@@ -292,6 +292,24 @@ input:focus { outline: 2px solid rgba(58, 168, 167, 0.35); border-color: var(--t
 
 .auth-card, .list-card { max-width: 440px; margin: 0 auto; padding: 1.3rem; }
 .list-card { max-width: 800px; }
+.dash-card { max-width: none; margin: 0 0 1rem; }
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.chart-card { padding: 1rem 1.1rem; }
+.chart-card h2 { margin: 0 0 0.8rem; font-size: 1rem; }
+.bars { display: grid; gap: 0.55rem; }
+.bar-row { display: grid; grid-template-columns: 5.5rem 1fr 2.2rem; gap: 0.5rem; align-items: center; font-size: 0.82rem; }
+.bar-track { background: #eef4f3; border-radius: 999px; height: 0.55rem; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--teal); border-radius: 999px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.btn-sm { padding: 0.35rem 0.65rem; font-size: 0.78rem; }
+.btn-danger { background: var(--danger); color: #fff; }
+.badge-suspended { background: #fdece7; color: var(--danger); }
+.badge-active { background: #e7f6ef; color: var(--success); }
 .board { width: 100%; border-collapse: collapse; }
 .board th, .board td { text-align: left; padding: 0.65rem 0.4rem; border-bottom: 1px solid var(--line); }
 .board th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }

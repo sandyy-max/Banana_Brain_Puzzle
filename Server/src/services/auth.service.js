@@ -27,6 +27,7 @@ async function register({ username, email, password }) {
     username: username.trim(),
     email: email.trim().toLowerCase(),
     passwordHash,
+    role: 'player',
   });
   return publicUser(user);
 }
@@ -37,6 +38,8 @@ async function login({ username, password }) {
   if (!user) throw httpError(401, 'Invalid username or password.');
   const match = await bcrypt.compare(password, user.passwordHash);
   if (!match) throw httpError(401, 'Invalid username or password.');
+  if (user.suspended) throw httpError(403, 'This account is suspended.');
+  await userModel.touchLogin(user.id);
   return publicUser(user);
 }
 
@@ -67,8 +70,61 @@ function publicUser(user) {
     username: user.username,
     email: user.email,
     coins: user.coins || 0,
+    role: user.role === 'admin' ? 'admin' : 'player',
     createdAt: user.createdAt,
   };
 }
 
-module.exports = { register, login, getSessionUser, getProfile };
+async function ensureAdminUser(password) {
+  const existing = await userModel.findByUsername('admin');
+  if (existing) {
+    if (existing.role !== 'admin') {
+      await userModel.setRole(existing.id, 'admin');
+    }
+    return;
+  }
+  const passwordHash = await bcrypt.hash(password || 'admin123', SALT_ROUNDS);
+  await userModel.createUser({
+    username: 'admin',
+    email: 'admin@bananabrain.local',
+    passwordHash,
+    role: 'admin',
+  });
+}
+
+async function listUsersForAdmin() {
+  return userModel.listUsers();
+}
+
+async function adminStats() {
+  return userModel.getAdminStats();
+}
+
+async function setPlayerSuspended(id, suspended) {
+  const user = await userModel.findById(id);
+  if (!user) throw httpError(404, 'User not found.');
+  if (user.role === 'admin') throw httpError(400, 'Cannot change an admin account.');
+  const updated = await userModel.setSuspended(id, suspended);
+  if (!updated) throw httpError(400, 'Could not update that player.');
+  return updated;
+}
+
+async function deletePlayer(id) {
+  const user = await userModel.findById(id);
+  if (!user) throw httpError(404, 'User not found.');
+  if (user.role === 'admin') throw httpError(400, 'Cannot delete an admin account.');
+  const ok = await userModel.deletePlayer(id);
+  if (!ok) throw httpError(400, 'Could not delete that player.');
+}
+
+module.exports = {
+  register,
+  login,
+  getSessionUser,
+  getProfile,
+  ensureAdminUser,
+  listUsersForAdmin,
+  adminStats,
+  setPlayerSuspended,
+  deletePlayer,
+};

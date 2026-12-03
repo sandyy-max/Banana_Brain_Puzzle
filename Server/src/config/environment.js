@@ -22,6 +22,7 @@ function loadEnvironment() {
       ? path.resolve(__dirname, '../../..', process.env.DATABASE_PATH)
       : '',
     pgPort: Number(process.env.PG_EMBEDDED_PORT) || 55432,
+    adminPassword: process.env.ADMIN_PASSWORD || 'admin123',
   };
 }
 
